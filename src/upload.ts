@@ -9,7 +9,7 @@ function getAuth() {
   const config = loadConfig();
   const apiKey = process.env.UPFILE_API_KEY || config.apiKey;
   const endpoint = getEndpoint();
-  if (!apiKey) throw new Error("No API key. Run: upfile signup --email your@email.com");
+  if (!apiKey) throw new Error("No API key. Set UPFILE_API_KEY or run: upfile config set api-key <key>");
   return { apiKey, endpoint };
 }
 
@@ -18,44 +18,14 @@ function getEndpoint() {
   return config.endpoint || DEFAULT_ENDPOINT;
 }
 
-export async function signup(email: string, ownerEmail?: string): Promise<{ api_key: string; tier: string; storage_limit_gb: number; message: string }> {
-  const endpoint = getEndpoint();
-  const res = await fetch(`${endpoint}/signup`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, owner_email: ownerEmail }),
-  });
-  if (!res.ok) throw new Error(`Signup failed (${res.status}): ${await res.text()}`);
-  return res.json() as Promise<{ api_key: string; tier: string; storage_limit_gb: number; message: string }>;
-}
-
-export async function getStatus(): Promise<{ tier: string; storage_used_gb: string; storage_limit_gb: string }> {
+export async function getStatus(): Promise<{ self_hosted?: boolean; max_file_size?: number }> {
   const { apiKey, endpoint } = getAuth();
   const res = await fetch(`${endpoint}/status`, {
     headers: { Authorization: `Bearer ${apiKey}` },
   });
   if (!res.ok) throw new Error(`Status check failed (${res.status}): ${await res.text()}`);
-  const data = await res.json() as { tier: string; storage_used_gb: string; storage_limit_gb: string };
+  const data = await res.json() as { self_hosted?: boolean; max_file_size?: number };
   return data;
-}
-
-export async function getUpgradeUrl(notify = false): Promise<{ checkout_url?: string; checkout_id?: string; client_secret?: string; message: string; price?: string; self_pay?: boolean }> {
-  const { apiKey, endpoint } = getAuth();
-  const url = notify ? `${endpoint}/upgrade?notify=true` : `${endpoint}/upgrade`;
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${apiKey}` },
-  });
-  if (!res.ok) throw new Error(`Upgrade check failed (${res.status}): ${await res.text()}`);
-  return res.json() as Promise<{ checkout_url?: string; checkout_id?: string; client_secret?: string; message: string; price?: string; self_pay?: boolean }>;
-}
-
-export async function verifyUpgrade(sessionId: string): Promise<{ verified: boolean; status?: string; tier?: string; message: string }> {
-  const { apiKey, endpoint } = getAuth();
-  const res = await fetch(`${endpoint}/upgrade/verify?session=${sessionId}`, {
-    headers: { Authorization: `Bearer ${apiKey}` },
-  });
-  if (!res.ok) throw new Error(`Verify failed (${res.status}): ${await res.text()}`);
-  return res.json() as Promise<{ verified: boolean; status?: string; tier?: string; message: string }>;
 }
 
 export async function uploadFile(filePath: string, opts: UploadOptions): Promise<UploadResponse> {
@@ -103,16 +73,6 @@ export async function uploadStdin(opts: UploadOptions): Promise<UploadResponse> 
   });
   if (!res.ok) throw new Error(`Upload failed (${res.status}): ${await res.text()}`);
   return res.json() as Promise<UploadResponse>;
-}
-
-export async function listFiles(limit = 20): Promise<UploadResponse[]> {
-  const { apiKey, endpoint } = getAuth();
-  const res = await fetch(`${endpoint}/files?limit=${limit}`, {
-    headers: { Authorization: `Bearer ${apiKey}` },
-  });
-  if (!res.ok) throw new Error(`List failed (${res.status}): ${await res.text()}`);
-  const data = await res.json() as { files: UploadResponse[] };
-  return data.files;
 }
 
 export async function deleteFile(id: string): Promise<void> {

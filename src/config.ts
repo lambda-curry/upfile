@@ -16,9 +16,10 @@ export function loadConfig(): Config {
 }
 
 export function saveConfig(patch: Partial<Config>): void {
-  fs.mkdirSync(CONFIG_DIR, { recursive: true });
+  fs.mkdirSync(CONFIG_DIR, { recursive: true, mode: 0o700 });
   const existing = loadConfig();
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...existing, ...patch }, null, 2));
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ ...existing, ...patch }, null, 2), { mode: 0o600 });
+  if (process.platform !== "win32") fs.chmodSync(CONFIG_FILE, 0o600);
 }
 
-export const DEFAULT_ENDPOINT = "https://api.upfile.sh";
+export const DEFAULT_ENDPOINT = "https://slopfiles.lambdacurry.dev";
