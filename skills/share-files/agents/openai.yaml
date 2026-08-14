@@ -1,0 +1,4 @@
+interface:
+  display_name: "Share Files"
+  short_description: "Upload local artifacts to durable public URLs"
+  default_prompt: "Use $share-files to upload this local file and return a durable public link."
