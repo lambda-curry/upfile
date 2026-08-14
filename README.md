@@ -50,4 +50,22 @@ upfile config           Show configuration
 upfile --version        Show the installed version
 ```
 
+## Codex skill
+
+Install the companion `share-files` skill from this repository:
+
+```sh
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
+  --repo lambda-curry/upfile \
+  --path skills/share-files
+```
+
+Then configure the upload key on that machine:
+
+```sh
+npx --yes @lambdacurry/upfile@latest config set api-key <key>
+```
+
+Restart Codex after installing the skill.
+
 License: MIT. Forked from [upfilesh/cli](https://github.com/upfilesh/cli).
