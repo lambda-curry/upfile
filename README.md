@@ -1,109 +1,53 @@
-# upfile-cli
+# @lambdacurry/upfile
 
-[![npm version](https://img.shields.io/npm/v/upfilesh.svg)](https://www.npmjs.com/package/upfilesh)
-[![GitHub release](https://img.shields.io/github/v/release/upfilesh/cli.svg)](https://github.com/upfilesh/cli/releases)
+Upload a local file to Lambda Curry's public file drop and print its permanent URL.
 
-Upload any file from your terminal. Get a permanent URL instantly.
-
-→ [upfile.sh](https://upfile.sh)
-
-## Install
+## Run
 
 ```bash
-npm install -g upfilesh
+npx @lambdacurry/upfile screenshot.png
+npx @lambdacurry/upfile demo.mp4 --json
+cat report.txt | npx @lambdacurry/upfile --json
 ```
 
-## Setup
-
-### Self-signup (get an API key)
+Or install it globally:
 
 ```bash
-upfile signup --email your@email.com
-```
-
-This creates an account and saves your API key to `~/.upfile/config.json`.
-
-### Existing API key
-
-```bash
-upfile config set api-key YOUR_API_KEY
-```
-
-## Usage
-
-```bash
-# Check storage status
-upfile status
-
-# Public — permanent URL, anyone can access
+npm install --global @lambdacurry/upfile
 upfile screenshot.png
-# https://cdn.upfile.sh/xK9mZ.png
-
-# Expiring — self-destructs after TTL (seconds)
-upfile report.pdf --expiry 3600
-
-# Private — auth-gated, only you can access
-upfile secret.pdf --private
-
-# JSON output — for AI agents and scripts
-upfile screenshot.png --json
-
-# Pipe from stdin — capture and upload in one line
-screencapture -x - | upfile
-cat file.txt | upfile --json
 ```
 
-## Upgrade
+## Configure
 
-When you hit the 1GB storage limit, upgrade to Pro:
+Use an environment variable, which takes precedence and works well in CI:
 
 ```bash
-upfile upgrade
+export UPFILE_API_KEY=...
 ```
 
-You'll receive an email with a checkout link.
-
-## Options
-
-| Flag | Description |
-|------|-------------|
-| `--private` | Private file, requires auth to access |
-| `--expiry <sec>` | Expiring URL with TTL in seconds |
-| `--json` | Full JSON response (url, id, visibility, expires_at) |
-| `-v`, `--version` | Print CLI version |
-
-## JSON response
-
-```json
-{
-  "id": "xK9mZaBcDe",
-  "url": "https://cdn.upfile.sh/xK9mZaBcDe.png",
-  "visibility": "public",
-  "size": 84231,
-  "type": "image/png",
-  "expires_at": null,
-  "created_at": "2026-03-02T03:00:00.000Z"
-}
-```
-
-## Config
+Or save the key in the current user's configuration:
 
 ```bash
-upfile config set api-key <key>      # save API key
-upfile config set endpoint <url>     # self-hosted endpoint
-upfile config get                    # view current config
+upfile config set api-key ...
 ```
 
-Config stored at `~/.upfile/config.json`.
+The default endpoint is `https://slopfiles.lambdacurry.dev`. Override it with:
 
-## Environment variables
+```bash
+upfile config set endpoint https://files.example.com
+```
 
-| Var | Description |
-|-----|-------------|
-| `UPFILE_API_KEY` | API key (overrides config file) |
+On Linux and macOS the configuration is stored at `~/.upfile/config.json` with
+owner-only permissions. On Windows it is stored in the user's home directory.
 
-## Self-hosting
+## Commands
 
-Deploy your own upfile instance on Cloudflare Workers:
+```text
+upfile <file> [--json]  Upload a file
+upfile doctor           Verify authentication and connectivity
+upfile rm <id>          Delete an uploaded file
+upfile config           Show configuration
+upfile --version        Show the installed version
+```
 
-[github.com/upfilesh/worker](https://github.com/upfilesh/worker)
+License: MIT. Forked from [upfilesh/cli](https://github.com/upfilesh/cli).
