@@ -1,0 +1,4 @@
+.dev.vars
+.cloudflare/
+.wrangler/
+*.cpuprofile

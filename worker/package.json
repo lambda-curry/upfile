@@ -1,0 +1,27 @@
+{
+  "name": "@lambdacurry/slopfiles-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lambda Curry's private file upload Cloudflare Worker",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && cf deploy --dry-run",
+    "deploy": "cf deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260908.1",
+    "@types/node": "^26.2.0",
+    "cf": "^0.9.1",
+    "typescript": "^5.9.2",
+    "wrangler": "^4.129.1"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lambda-curry/upfile.git",
+    "directory": "worker"
+  }
+}

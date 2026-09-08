@@ -68,4 +68,9 @@ npx --yes @lambdacurry/upfile@latest config set api-key <key>
 
 Restart Codex after installing the skill.
 
+## Worker
+
+The Cloudflare Worker serving `slopfiles.lambdacurry.dev` lives in [`worker/`](worker/).
+See its README for local checks and deployment instructions.
+
 License: MIT. Forked from [upfilesh/cli](https://github.com/upfilesh/cli).
